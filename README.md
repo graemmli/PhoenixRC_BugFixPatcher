@@ -111,6 +111,6 @@ Unofficial, not affiliated with the makers of Phoenix RC. Use at your own risk.
 Licensed under the MIT License, see [LICENSE](LICENSE).
 No Phoenix files are included or modified.
 
-Questions and bug reports: please open an issue.
+Questions and bug reports: please open an [issue](../../issues), or write to martin@schraemli.com.
 
 — cpt sunday flyer
