@@ -1,0 +1,15 @@
+# toolchain (download Zig separately)
+tools/
+
+# build output
+*.exe
+*.dll
+*.lib
+*.pdb
+*.zip
+dev/
+dist/
+
+# local German development notes
+NOTES.de.md
+release/*.zip

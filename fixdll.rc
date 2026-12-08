@@ -1,0 +1,27 @@
+#include "version.h"
+
+1 VERSIONINFO
+FILEVERSION 2,7,0,0
+PRODUCTVERSION 2,7,0,0
+FILEOS 0x40004
+FILETYPE 0x2
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "cpt sunday flyer"
+      VALUE "FileDescription", "Phoenix RC bug fixes (graphics after UAC, online FPS, sound); forwards X3DAudio to the Windows original"
+      VALUE "FileVersion", FIX_VERSION
+      VALUE "InternalName", "PhoenixFix"
+      VALUE "LegalCopyright", "cpt sunday flyer"
+      VALUE "OriginalFilename", "X3DAudio1_7.dll"
+      VALUE "ProductName", "Phoenix RC BugfixPatcher"
+      VALUE "ProductVersion", FIX_VERSION
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
