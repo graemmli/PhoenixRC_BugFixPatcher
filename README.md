@@ -23,7 +23,8 @@ see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/) (online since 2008).
 Download the ZIP from the [Releases](../../releases) page.
 
 1. Close Phoenix RC.
-2. Extract the **whole** ZIP to a folder and run `Phoenix RC BugfixPatcher 1.0.exe`.
+2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.0`) and run
+   `Phoenix RC BugfixPatcher 1.0.exe` in that folder.
    It needs administrator rights, because Phoenix is installed under *Program Files*.
 3. Tick the fixes you want for each Phoenix version and click **Apply**.
 4. For the sound fix click **Use OpenAL sound**. If XAudio gets selected again later in
