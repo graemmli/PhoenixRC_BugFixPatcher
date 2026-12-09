@@ -1,8 +1,8 @@
 #include "version.h"
 
 1 VERSIONINFO
-FILEVERSION 2,7,0,0
-PRODUCTVERSION 2,7,0,0
+FILEVERSION FIX_VERNUM
+PRODUCTVERSION PATCHER_VERNUM
 FILEOS 0x40004
 FILETYPE 0x2
 BEGIN
@@ -17,7 +17,7 @@ BEGIN
       VALUE "LegalCopyright", "cpt sunday flyer"
       VALUE "OriginalFilename", "X3DAudio1_7.dll"
       VALUE "ProductName", "Phoenix RC BugfixPatcher"
-      VALUE "ProductVersion", FIX_VERSION
+      VALUE "ProductVersion", PATCHER_VERSION
     END
   END
   BLOCK "VarFileInfo"

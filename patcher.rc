@@ -2,8 +2,8 @@
 1 24 "patcher.manifest"
 
 1 VERSIONINFO
-FILEVERSION 0,6,0,0
-PRODUCTVERSION 0,6,0,0
+FILEVERSION PATCHER_VERNUM
+PRODUCTVERSION PATCHER_VERNUM
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -13,12 +13,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "cpt sunday flyer"
       VALUE "FileDescription", "Phoenix RC BugfixPatcher - installs community bug fixes for Phoenix RC 5 and 6"
-      VALUE "FileVersion", "0.6 beta"
+      VALUE "FileVersion", PATCHER_VERSION
       VALUE "InternalName", "PhoenixBugfixPatcher"
       VALUE "LegalCopyright", "cpt sunday flyer"
-      VALUE "OriginalFilename", "Phoenix RC BugfixPatcher 0.6 beta.exe"
+      VALUE "OriginalFilename", PATCHER_EXE
       VALUE "ProductName", "Phoenix RC BugfixPatcher"
-      VALUE "ProductVersion", "0.6 beta"
+      VALUE "ProductVersion", PATCHER_VERSION
     END
   END
   BLOCK "VarFileInfo"

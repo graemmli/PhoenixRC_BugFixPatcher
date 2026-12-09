@@ -1,0 +1,82 @@
+name: Build
+
+# Every push and pull request is built. A tag v* builds the release: the exe and the DLL are
+# signed via SignPath (once SIGNPATH_API_TOKEN is set) and attached to a draft GitHub release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZIG_VERSION: 0.13.0
+  ZIG_SHA256: d859994725ef9402381e557c60bb57497215682e355204d754ee3df75ee3c158
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # draft release on tags
+      actions: read     # SignPath reads the unsigned artifact
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig
+        run: |
+          curl -sSfL -o zig.zip "https://ziglang.org/download/$ZIG_VERSION/zig-windows-x86_64-$ZIG_VERSION.zip"
+          echo "$ZIG_SHA256  zig.zip" | sha256sum -c -
+          mkdir -p tools
+          unzip -q zig.zip -d tools
+          rm zig.zip
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Collect files
+        id: files
+        run: |
+          V=$(sed -n 's/^#define PATCHER_VERSION "\(.*\)".*/\1/p' version.h)
+          mkdir out
+          cp "Phoenix RC BugfixPatcher $V.exe" X3DAudio1_7.dll out/
+          echo "zip=Phoenix_RC_BugfixPatcher_$(echo "$V" | tr ' ' _).zip" >> "$GITHUB_OUTPUT"
+          sha256sum out/*
+
+      - name: Upload unsigned files
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: out/
+
+      - name: Sign with SignPath
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Draft release with signed files
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNPATH_API_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ steps.files.outputs.zip }}
+        run: |
+          cd signed
+          powershell -NoProfile -Command "Compress-Archive -Path * -DestinationPath ../$ZIP"
+          cd ..
+          sha256sum "$ZIP" signed/*
+          gh release create "$GITHUB_REF_NAME" "$ZIP" --draft --prerelease --title "$GITHUB_REF_NAME" --notes "Signed build. Edit the notes before publishing."

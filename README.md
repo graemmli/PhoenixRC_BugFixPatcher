@@ -37,10 +37,12 @@ installation is back to original. The sound setting stays on OpenAL; you can cha
 the Phoenix settings after undoing the patch (or after clicking **Allow XAudio again**).
 
 ### Virus warnings
-The patcher is new and not code-signed, and it puts a DLL into a program folder. Some virus
-scanners (currently Microsoft Defender's cloud check) flag this as suspicious. It is a false
-positive and has been reported. The full source code is in this repository.
-Windows SmartScreen may also warn when you start the patcher: *More info → Run anyway*.
+The patcher is new and not yet code-signed, and it puts a DLL into a program folder. Some
+virus scanners (Microsoft Defender's cloud check, Chrome's download check) flag this as
+suspicious. It is a false positive and has been reported. The full source code is in this
+repository. Windows SmartScreen may also warn when you start the patcher:
+*More info → Run anyway*. Signed releases are in preparation, see the
+[Code signing policy](CODE_SIGNING_POLICY.md).
 
 ## What the patcher changes
 
@@ -98,12 +100,18 @@ and Git Bash:
 
 Output:
 - `X3DAudio1_7.dll` – fix DLL (`d3d9fix.c`)
-- `Phoenix RC BugfixPatcher 0.6 beta.exe` – patcher GUI (`patcher.c`), loads the DLL from its own folder
-- `dist/Phoenix_RC_BugfixPatcher_0.6_beta.zip` – both files for distribution
+- `Phoenix RC BugfixPatcher <version>.exe` – patcher GUI (`patcher.c`), loads the DLL from its own folder
+- `dist/Phoenix_RC_BugfixPatcher_<version>.zip` – both files for distribution
 - `dev/X3DAudio1_7.dll` – development build with a sampling profiler
   (create an empty `Documents\PhoenixRC\d3d9proxy_profile.txt` to enable it)
 
-Versions are set in `version.h`.
+Versions are set in `version.h`. Releases are built by GitHub Actions
+([`.github/workflows/build.yml`](.github/workflows/build.yml)) from a `v*` tag.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Details, team roles and privacy statement: [Code signing policy](CODE_SIGNING_POLICY.md).
 
 ## Disclaimer
 
