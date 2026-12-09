@@ -30,12 +30,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache Zig
+        id: zig-cache
+        uses: actions/cache@v4
+        with:
+          path: tools/zig-windows-x86_64-${{ env.ZIG_VERSION }}
+          key: zig-windows-x86_64-${{ env.ZIG_VERSION }}-${{ env.ZIG_SHA256 }}
+
       - name: Install Zig
+        if: steps.zig-cache.outputs.cache-hit != 'true'
         run: |
-          curl -sSfL -o zig.zip "https://ziglang.org/download/$ZIG_VERSION/zig-windows-x86_64-$ZIG_VERSION.zip"
+          curl -sSfL --retry 3 -o zig.zip "https://ziglang.org/download/$ZIG_VERSION/zig-windows-x86_64-$ZIG_VERSION.zip"
           echo "$ZIG_SHA256  zig.zip" | sha256sum -c -
           mkdir -p tools
-          unzip -q zig.zip -d tools
+          /c/Windows/System32/tar.exe -xf zig.zip -C tools   # Windows tar reads ZIP files
           rm zig.zip
 
       - name: Build
