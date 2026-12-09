@@ -7,6 +7,9 @@ The patcher finds your Phoenix installations, installs a small fix DLL next to t
 simulator and lets you switch every fix on and off – or remove everything again.
 **No Phoenix program file is modified.**
 
+Maintained by cpt sunday flyer, who also runs the revived Phoenix RC online servers –
+see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/) (online since 2008).
+
 ## What it fixes
 
 | Fix | Versions | Problem |
@@ -121,4 +124,4 @@ No Phoenix files are included or modified.
 
 Questions and bug reports: please open an [issue](../../issues), or write to martin@schraemli.com.
 
-— cpt sunday flyer
+— cpt sunday flyer, [flugsimulatoren.ch](https://www.flugsimulatoren.ch/)
