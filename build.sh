@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds with Zig 0.13.0 (in tools/; other Zig: ZIG=/path/zig.exe ./build.sh)
-# Names and versions come from version.h (PATCHER_VERSION, e.g. "0.6 beta"):
+# Names and versions come from version.h (PATCHER_VERSION, e.g. "1.0"):
 #   X3DAudio1_7.dll                           - release fix DLL (no profiler), shipped next to the patcher
 #   dev/X3DAudio1_7.dll                       - development DLL with measuring mode (d3d9proxy_profile.txt)
 #   dinput8.dll                               - alternative loader name (v6 only, not used)
