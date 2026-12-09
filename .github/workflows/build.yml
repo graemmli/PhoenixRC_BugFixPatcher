@@ -88,6 +88,7 @@ jobs:
           V=$(sed -n 's/^#define PATCHER_VERSION "\(.*\)".*/\1/p' version.h)
           mkdir "Phoenix RC BugfixPatcher $V"            # the ZIP holds this one folder
           cp signed/* "Phoenix RC BugfixPatcher $V/"
+          ./mkreadme.sh "$V" "Phoenix RC BugfixPatcher $V/readme.txt"
           /c/Windows/System32/tar.exe -a -cf "$ZIP" "Phoenix RC BugfixPatcher $V"
           sha256sum "$ZIP" signed/*
           gh release create "$GITHUB_REF_NAME" "$ZIP" --draft --prerelease --title "$GITHUB_REF_NAME" --notes "Signed build. Edit the notes before publishing."

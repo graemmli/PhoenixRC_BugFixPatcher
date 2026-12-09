@@ -23,7 +23,7 @@ see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/) (online since 2008).
 Download the ZIP from the [Releases](../../releases) page.
 
 1. Close Phoenix RC.
-2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.0`) and run
+2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.0` with a short `readme.txt`) and run
    `Phoenix RC BugfixPatcher 1.0.exe` in that folder.
    It needs administrator rights, because Phoenix is installed under *Program Files*.
 3. Tick the fixes you want for each Phoenix version and click **Apply**.
@@ -105,7 +105,7 @@ and Git Bash:
 Output:
 - `X3DAudio1_7.dll` – fix DLL (`d3d9fix.c`)
 - `Phoenix RC BugfixPatcher <version>.exe` – patcher GUI (`patcher.c`), loads the DLL from its own folder
-- `dist/Phoenix_RC_BugfixPatcher_<version>.zip` – both files for distribution
+- `dist/Phoenix_RC_BugfixPatcher_<version>.zip` – folder with both files and `readme.txt` (from the template `readme.txt`) for distribution
 - `dev/X3DAudio1_7.dll` – development build with a sampling profiler
   (create an empty `Documents\PhoenixRC\d3d9proxy_profile.txt` to enable it)
 

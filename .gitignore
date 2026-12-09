@@ -13,3 +13,6 @@ dist/
 # local German development notes
 NOTES.de.md
 release/*.zip
+
+# Certum application documents (personal)
+release/certum/

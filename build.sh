@@ -5,7 +5,7 @@
 #   dev/X3DAudio1_7.dll                       - development DLL with measuring mode (d3d9proxy_profile.txt)
 #   dinput8.dll                               - alternative loader name (v6 only, not used)
 #   "Phoenix RC BugfixPatcher <version>.exe"  - GUI, loads X3DAudio1_7.dll from its own folder
-#   dist/Phoenix_RC_BugfixPatcher_<version>.zip - folder with exe + DLL for download (unsigned; releases are
+#   dist/Phoenix_RC_BugfixPatcher_<version>.zip - folder with exe + DLL + readme.txt for download (unsigned; releases are
 #                                               built by .github/workflows/build.yml, signed locally)
 cd "$(dirname "$0")"
 Z="${ZIG:-tools/zig-windows-x86_64-0.13.0/zig.exe}"
@@ -24,7 +24,7 @@ rm -f *.lib *.pdb dev/*.lib dev/*.pdb
 # the ZIP holds one folder "Phoenix RC BugfixPatcher <version>" with both files
 DIR="dist/Phoenix RC BugfixPatcher $V"
 rm -rf "$ZIP" "$DIR"
-mkdir -p "$DIR" && cp "$PATCHER" X3DAudio1_7.dll "$DIR/" || exit 1
+mkdir -p "$DIR" && cp "$PATCHER" X3DAudio1_7.dll "$DIR/" && ./mkreadme.sh "$V" "$DIR/readme.txt" || exit 1
 # Windows tar writes ZIP entries with "/" (Compress-Archive of PowerShell 5.1 writes "\")
 (cd dist && /c/Windows/System32/tar.exe -a -cf "$(basename "$ZIP")" "$(basename "$DIR")") || exit 1
 rm -rf "$DIR"
