@@ -6,7 +6,7 @@
 #   dinput8.dll                               - alternative loader name (v6 only, not used)
 #   "Phoenix RC BugfixPatcher <version>.exe"  - GUI, loads X3DAudio1_7.dll from its own folder
 #   dist/Phoenix_RC_BugfixPatcher_<version>.zip - exe + DLL for download (unsigned; releases are
-#                                               built and signed by .github/workflows/build.yml)
+#                                               built by .github/workflows/build.yml, signed locally)
 cd "$(dirname "$0")"
 Z="${ZIG:-tools/zig-windows-x86_64-0.13.0/zig.exe}"
 [ -x "$Z" ] || Z=zig   # fall back to zig on PATH

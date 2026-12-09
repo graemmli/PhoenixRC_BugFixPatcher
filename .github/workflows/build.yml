@@ -1,7 +1,9 @@
 name: Build
 
-# Every push and pull request is built. A tag v* builds the release: the exe and the DLL are
-# signed via SignPath (once SIGNPATH_API_TOKEN is set) and attached to a draft GitHub release.
+# Every push and pull request is built. A tag v* builds the release files (artifact "unsigned");
+# they are signed locally by the owner (Certum certificate) and attached to the release by hand.
+# The SignPath steps are switched off (Foundation application declined 2026-12-09); they run only
+# if the repository variable SIGNPATH_ENABLED is 'true' and SIGNPATH_API_TOKEN is set.
 on:
   push:
     branches: [main]
@@ -66,7 +68,7 @@ jobs:
           path: out/
 
       - name: Sign with SignPath
-        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNPATH_API_TOKEN != ''
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true' && env.SIGNPATH_API_TOKEN != ''
         uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -78,7 +80,7 @@ jobs:
           output-artifact-directory: signed
 
       - name: Draft release with signed files
-        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNPATH_API_TOKEN != ''
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true' && env.SIGNPATH_API_TOKEN != ''
         env:
           GH_TOKEN: ${{ github.token }}
           ZIP: ${{ steps.files.outputs.zip }}

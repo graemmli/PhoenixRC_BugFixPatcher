@@ -113,7 +113,8 @@ Versions are set in `version.h`. Releases are built by GitHub Actions
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Releases are signed with a Certum Open Source Code Signing certificate issued to
+Martin Schraemli (Open Source Developer).
 Details, team roles and privacy statement: [Code signing policy](CODE_SIGNING_POLICY.md).
 
 ## Disclaimer
@@ -124,4 +125,4 @@ No Phoenix files are included or modified.
 
 Questions and bug reports: please open an [issue](../../issues), or write to martin@schraemli.com.
 
-— cpt sunday flyer, [flugsimulatoren.ch](https://www.flugsimulatoren.ch/)
+— Martin Schraemli (cpt sunday flyer), [flugsimulatoren.ch](https://www.flugsimulatoren.ch/)

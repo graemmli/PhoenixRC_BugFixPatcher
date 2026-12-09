@@ -1,6 +1,7 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+Releases are signed with a [Certum](https://www.certum.eu) Open Source Code Signing certificate issued to
+Martin Schraemli (Open Source Developer), the owner of this repository ([graemmli](https://github.com/graemmli)).
 
 ## What is signed
 
@@ -10,7 +11,8 @@ Only files built from the source code in this repository are signed:
 - `X3DAudio1_7.dll` – the fix DLL
 
 They are built by the GitHub Actions workflow [`.github/workflows/build.yml`](.github/workflows/build.yml)
-when a release tag (`v*`) is pushed, and each signing request is approved manually.
+when a release tag (`v*`) is pushed. The owner downloads these files, signs them personally
+(with a timestamp) and attaches them to the GitHub release.
 No third-party binaries are included.
 
 ## Team roles
