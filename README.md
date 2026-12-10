@@ -8,7 +8,7 @@ simulator and lets you switch every fix on and off – or remove everything agai
 **No Phoenix program file is modified.**
 
 Maintained by cpt sunday flyer, who also runs the revived Phoenix RC online servers –
-see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/) (online since 2008).
+see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/).
 
 ## What it fixes
 
