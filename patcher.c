@@ -3,8 +3,12 @@
 // removes the fix DLL (X3DAudio1_7.dll) per installation and
 // switches the single fixes on and off via PhoenixFix.ini next to the DLL.
 // Simulator.exe and all other Phoenix files are never modified.
+#ifndef UNICODE
 #define UNICODE
+#endif
+#ifndef _UNICODE
 #define _UNICODE
+#endif
 #include <windows.h>
 #include <shlobj.h>
 #include <wchar.h>
@@ -491,9 +495,11 @@ static LRESULT CALLBACK wndproc(HWND w, UINT m, WPARAM wp, LPARAM lp)
     return DefWindowProcW(w, m, wp, lp);
 }
 
-int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
+/* dllpath: the fix DLL to install (NULL = next to this exe). The Phoenix RC aio Installer builds this file in
+   with -DPATCHER_EMBED and calls bugfix_patcher_main() from its own elevated instance. */
+static int patcher_run(HINSTANCE inst, PWSTR cmd, int show, const wchar_t *dllpath)
 {
-    (void)prev;
+#ifndef PATCHER_EMBED
     /* writing to Program Files needs admin rights: restart elevated */
     if (!IsUserAnAdmin()) {
         wchar_t self[MAX_PATH];
@@ -503,6 +509,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
                         WFIX(PATCHER_TITLE), MB_ICONWARNING);
         return 0;
     }
+#endif
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     SetProcessDPIAware();
 
@@ -512,7 +519,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
         GetModuleFileNameW(NULL, self, MAX_PATH);
         wchar_t *sl = wcsrchr(self, L'\\');
         if (sl) *sl = 0;
-        join(p, self, DLLNAME);
+        if (dllpath) lstrcpynW(p, dllpath, MAX_PATH); else join(p, self, DLLNAME);
         dllblob = readfile(p, &dllsize);
         char mark[40];
         sprintf(mark, "PHOENIXFIX-VERSION=%s", FIX_VERSION);
@@ -569,3 +576,16 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     CoUninitialize();
     return 0;
 }
+
+#ifdef PATCHER_EMBED
+int bugfix_patcher_main(HINSTANCE inst, const wchar_t *dllpath, PWSTR cmd, int show)
+{
+    return patcher_run(inst, cmd, show, dllpath);
+}
+#else
+int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
+{
+    (void)prev;
+    return patcher_run(inst, cmd, show, NULL);
+}
+#endif
