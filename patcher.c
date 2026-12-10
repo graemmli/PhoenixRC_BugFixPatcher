@@ -76,13 +76,22 @@ static const unsigned char *findbytes(const unsigned char *h, DWORD hl, const ch
     return NULL;
 }
 
+/* PhoenixEmu (dongle emulator) active: the simulator was renamed to PhoenixRC.exe, the original launcher to updates.exe */
+static int emu_active(const wchar_t *dir)
+{
+    wchar_t p[MAX_PATH];
+    join(p, dir, L"Simulator.exe"); if (GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) return 0;
+    join(p, dir, L"updates.exe"); if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES) return 0;
+    join(p, dir, L"phnxdll.dll"); return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES;
+}
+
 static void detect(Ver *v)
 {
     wchar_t p[MAX_PATH];
     DWORD len;
     unsigned char *b;
     v->found = v->v6 = 0; v->state = ST_NOTFOUND; v->instver[0] = 0;
-    join(p, v->dir, L"Simulator.exe");
+    join(p, v->dir, emu_active(v->dir) ? L"PhoenixRC.exe" : L"Simulator.exe");
     if (!(b = readfile(p, &len))) return;
     v->found = 1;
     v->v6 = findbytes(b, len, "DINPUT8.dll", 1) != NULL;   /* PhoenixRC 5 does not use DirectInput */
@@ -273,7 +282,7 @@ static int is_phoenix_dir(const wchar_t *dir)
 {
     wchar_t p[MAX_PATH];
     join(p, dir, L"Simulator.exe");
-    if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES) return 0;
+    if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES && !emu_active(dir)) return 0;
     join(p, dir, L"PhoenixRC.exe");
     return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES;
 }
