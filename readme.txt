@@ -52,8 +52,10 @@ The patcher and the fix have no network access and collect no data.
 
 VIRUS WARNINGS
 --------------
-Windows SmartScreen or a virus scanner may warn about the patcher, because it
-puts a DLL into a program folder. This is a false positive. SmartScreen:
+The patcher and the fix DLL are code-signed (Open Source Developer Schraemli
+Martin). Windows SmartScreen or a virus scanner may still warn about the
+patcher, because it puts a DLL into a program folder. This is a false
+positive. SmartScreen:
 "More info" -> "Run anyway". The full source code is public (see below).
 
 

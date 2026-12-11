@@ -23,8 +23,8 @@ see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/).
 Download the ZIP from the [Releases](../../releases) page.
 
 1. Close Phoenix RC.
-2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.0` with a short `readme.txt`) and run
-   `Phoenix RC BugfixPatcher 1.0.exe` in that folder.
+2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.0.1` with a short `readme.txt`) and run
+   `Phoenix RC BugfixPatcher 1.0.1.exe` in that folder.
    It needs administrator rights, because Phoenix is installed under *Program Files*.
 3. Tick the fixes you want for each Phoenix version and click **Apply**.
 4. For the sound fix click **Use OpenAL sound**. If XAudio gets selected again later in
@@ -41,12 +41,12 @@ installation is back to original. The sound setting stays on OpenAL; you can cha
 the Phoenix settings after undoing the patch (or after clicking **Allow XAudio again**).
 
 ### Virus warnings
-The patcher is new and not yet code-signed, and it puts a DLL into a program folder. Some
-virus scanners (Microsoft Defender's cloud check, Chrome's download check) flag this as
-suspicious. It is a false positive and has been reported. The full source code is in this
-repository. Windows SmartScreen may also warn when you start the patcher:
-*More info → Run anyway*. Signed releases are in preparation, see the
-[Code signing policy](CODE_SIGNING_POLICY.md).
+From version 1.0.1 the patcher and the fix DLL are code-signed (publisher: *Open Source Developer
+Schraemli Martin*, certificate by Certum), see the [Code signing policy](CODE_SIGNING_POLICY.md).
+Because the patcher puts a DLL into a program folder, some virus scanners (Microsoft Defender's
+cloud check, Chrome's download check) may still flag it as suspicious until it is better known.
+It is a false positive. The full source code is in this repository. If Windows SmartScreen warns
+when you start the patcher: *More info → Run anyway*.
 
 ## What the patcher changes
 
