@@ -1148,6 +1148,75 @@ static void load_x3daudio(void)
 }
 #endif
 
+/* ---- Security fix (2.8) ---- */
+static int want_sec = 1;
+#define GUARD_MAX 32
+static char guard_lbl[GUARD_MAX][24];
+static volatile LONG guard_cnt[GUARD_MAX];
+static void guard_hit(int i)
+{
+    LONG c = InterlockedIncrement(&guard_cnt[i]);
+    if (c <= 5) logmsg("security fix: blocked %s (call %ld)", guard_lbl[i], c);
+}
+/* stub a*8+k (the number in the name and the index in guard_stub[] must be the same) */
+#define GB(a, k) static int __cdecl gb##a##_##k(void *L) { (void)L; guard_hit((a) * 8 + (k)); return 0; }
+#define GB8(a) GB(a, 0) GB(a, 1) GB(a, 2) GB(a, 3) GB(a, 4) GB(a, 5) GB(a, 6) GB(a, 7)
+GB8(0) GB8(1) GB8(2) GB8(3)
+#define GR8(a) gb##a##_0, gb##a##_1, gb##a##_2, gb##a##_3, gb##a##_4, gb##a##_5, gb##a##_6, gb##a##_7
+static int (__cdecl *guard_stub[GUARD_MAX])(void *) = { GR8(0), GR8(1), GR8(2), GR8(3) };
+
+static BYTE *g_img; static DWORD g_imgsize, g_textlo, g_texthi;
+static const char *guard_name(DWORD v)
+{
+    if (v < (DWORD)g_img || v >= (DWORD)g_img + g_imgsize - 32) return 0;
+    const char *s = (const char *)v; int k = 0;
+    for (; k < 32 && s[k]; k++)
+        if (!((s[k] >= '0' && s[k] <= '9') || (s[k] >= 'a' && s[k] <= 'z') || (s[k] >= 'A' && s[k] <= 'Z') || s[k] == '_')) return 0;
+    return (k > 0 && k < 32) ? s : 0;
+}
+static int guard_in(const char *nm, const char *const *list) { for (; *list; list++) if (!strcmp(nm, *list)) return 1; return 0; }
+
+static void security_fix(void)
+{
+    static const char *const base_block[] = { "dofile", "loadfile", "loadstring", "require", "loadlib", 0 };
+    static const char *const os_keep[] = { "clock", "date", "time", "difftime", "setlocale", 0 };
+    g_img = (BYTE *)GetModuleHandleA(NULL);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(g_img + ((IMAGE_DOS_HEADER *)g_img)->e_lfanew);
+    g_imgsize = nt->OptionalHeader.SizeOfImage;
+    IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++)
+        if (sec[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) { g_textlo = (DWORD)g_img + sec[i].VirtualAddress; g_texthi = g_textlo + sec[i].Misc.VirtualSize; break; }
+    int tables = 0, n = 0;
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+        if (sec[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+        DWORD *p = (DWORD *)(g_img + sec[i].VirtualAddress), *end = p + sec[i].Misc.VirtualSize / 4 - 2;
+        while (p < end) {
+            DWORD *q = p; int rows = 0;
+            while (q < end && guard_name(q[0]) && q[1] >= g_textlo && q[1] < g_texthi) { q += 2; rows++; }
+            if (rows < 3 || q[0] || q[1]) { p++; continue; }
+            const char *first = (const char *)p[0]; int kind = 0;
+            if (!strcmp(first, "error")) kind = 1; else if (!strcmp(first, "input")) kind = 2; else if (!strcmp(first, "clock")) kind = 3;
+            if (kind) {
+                tables++;
+                for (DWORD *e = p; e < q; e += 2) {
+                    const char *nm = (const char *)e[0];
+                    int block = kind == 1 ? guard_in(nm, base_block) : kind == 2 ? 1 : !guard_in(nm, os_keep);
+                    if (!block || n >= GUARD_MAX) continue;
+                    DWORD old;
+                    if (!VirtualProtect(&e[1], 4, PAGE_READWRITE, &old)) { logmsg("security fix: cannot patch %s", nm); continue; }
+                    snprintf(guard_lbl[n], sizeof guard_lbl[n], "%s%s", kind == 2 ? "io." : kind == 3 ? "os." : "", nm);
+                    e[1] = (DWORD)guard_stub[n];
+                    VirtualProtect(&e[1], 4, old, &old);
+                    n++;
+                }
+            }
+            p = q + 2;
+        }
+    }
+    if (tables == 3) logmsg("security fix: on (%d)", n);
+    else logmsg("security fix: incomplete (%d of 3, %d) - unknown Simulator.exe?", tables, n);
+}
+
 BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID p)
 {
     (void)p;
@@ -1181,11 +1250,13 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID p)
             want_ex = GetPrivateProfileIntA("Fixes", "DeviceLostFix", 1, ini) != 0;
             want_input = GetPrivateProfileIntA("Fixes", "InputFix", 1, ini) != 0;
             want_openal = GetPrivateProfileIntA("Fixes", "ForceOpenAL", 0, ini) != 0;
+            want_sec = GetPrivateProfileIntA("Fixes", "SecurityFix", 1, ini) != 0;
         }
         char exe[MAX_PATH]; GetModuleFileNameA(NULL, exe, MAX_PATH);
         logmsg("PhoenixRC d3d9 fix %s (%s) in %s", FIX_VERSION, PROXY_NAME, exe);
-        logmsg("settings from %s: device-lost fix %s, input fix %s, force OpenAL %s", haveini ? "PhoenixFix.ini" : "defaults/switch files",
-               want_ex ? "on" : "off", want_input ? "on" : "off", want_openal ? "on" : "off");
+        logmsg("settings from %s: device-lost fix %s, input fix %s, force OpenAL %s, security fix %s", haveini ? "PhoenixFix.ini" : "defaults/switch files",
+               want_ex ? "on" : "off", want_input ? "on" : "off", want_openal ? "on" : "off", want_sec ? "on" : "off");
+        if (want_sec) security_fix();
         if (want_openal) force_openal();
 #ifdef PROXY_X3DAUDIO
         load_x3daudio();

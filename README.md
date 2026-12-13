@@ -17,14 +17,15 @@ see [flugsimulatoren.ch](https://www.flugsimulatoren.ch/).
 | Device lost fix | v5, v6 | After a Windows UAC prompt, a VMRC window or Ctrl+Alt+Del while flying, textures went missing: the sticks disappeared from the transmitter window and other pilots' aircraft turned into "ghosts" in multiplayer (only rotors/propellers visible). |
 | Input fix | v6 | The frame rate dropped after flying online for a while (e.g. 160 → 120 FPS). |
 | OpenAL sound | v5, v6 | With the XAudio sound codec the simulator sometimes closed without any error message (crash to desktop). The patcher switches the codec to OpenAL. *Feedback welcome – it is not confirmed yet that this removes all of these crashes.* |
+| Security fix | v5, v6 | New in 1.1. Recommended for everyone who installs models. |
 
 ## Download and use
 
 Download the ZIP from the [Releases](../../releases) page.
 
 1. Close Phoenix RC.
-2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.0.1` with a short `readme.txt`) and run
-   `Phoenix RC BugfixPatcher 1.0.1.exe` in that folder.
+2. Extract the ZIP (it contains the folder `Phoenix RC BugfixPatcher 1.1` with a short `readme.txt`) and run
+   `Phoenix RC BugfixPatcher 1.1.exe` in that folder.
    It needs administrator rights, because Phoenix is installed under *Program Files*.
 3. Tick the fixes you want for each Phoenix version and click **Apply**.
 4. For the sound fix click **Use OpenAL sound**. If XAudio gets selected again later in
@@ -68,6 +69,7 @@ It has no network access and collects no data.
     DeviceLostFix=1
     InputFix=1
     ForceOpenAL=0
+    SecurityFix=1
 
 ## How it works
 

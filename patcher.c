@@ -32,7 +32,7 @@ typedef struct {
     wchar_t dir[MAX_PATH];
     int found, v6, state;
     char instver[16];
-    HWND hStatus, hFix1, hFix2;
+    HWND hStatus, hFix1, hFix2, hFix3;
 } Ver;
 
 #define MAXVER 8
@@ -42,7 +42,7 @@ static HFONT font, boldfont;
 static HWND mainwnd;
 static HINSTANCE hinst;
 
-enum { ID_ADD = 100, ID_FIX1 = 110, ID_FIX2 = 130, ID_APPLY = 200, ID_CLOSE };
+enum { ID_ADD = 100, ID_FIX1 = 110, ID_FIX2 = 130, ID_FIX3 = 150, ID_APPLY = 200, ID_CLOSE };
 
 static void join(wchar_t *out, const wchar_t *dir, const wchar_t *name)
 {
@@ -228,8 +228,11 @@ static void refresh(Ver *v)
     SetWindowTextW(v->hStatus, s);
     EnableWindow(v->hFix1, v->found);
     EnableWindow(v->hFix2, v->found && v->v6);
+    EnableWindow(v->hFix3, v->found);
     SendMessageW(v->hFix1, BM_SETCHECK, inst && ini_get(v, L"DeviceLostFix", 1) ? BST_CHECKED : BST_UNCHECKED, 0);
     SendMessageW(v->hFix2, BM_SETCHECK, inst && v->v6 && ini_get(v, L"InputFix", 1) ? BST_CHECKED : BST_UNCHECKED, 0);
+    /* new in 2.8: an older installation (no key in its ini) gets it ticked, "Apply" switches it on */
+    SendMessageW(v->hFix3, BM_SETCHECK, inst && ini_get(v, L"SecurityFix", 1) ? BST_CHECKED : BST_UNCHECKED, 0);
     SetWindowTextW(v->hFix2, v->found && !v->v6
         ? L"FPS drop in online mode \x2013 no fix for PhoenixRC 5 yet (different cause, not investigated)"
         : L"Fix FPS drop in online mode (controller polling)");
@@ -254,10 +257,11 @@ static const wchar_t *apply(Ver *v)
     join(dll, v->dir, DLLNAME); join(ini, v->dir, ININAME); join(bak, v->dir, BAKNAME);
     int f1 = SendMessageW(v->hFix1, BM_GETCHECK, 0, 0) == BST_CHECKED;
     int f2 = v->v6 && SendMessageW(v->hFix2, BM_GETCHECK, 0, 0) == BST_CHECKED;
+    int f3 = SendMessageW(v->hFix3, BM_GETCHECK, 0, 0) == BST_CHECKED;
     int ours = v->state == ST_CURRENT || v->state == ST_OLD;
     int forced = any_forced();   /* sound setting is shared: a new install inherits it */
 
-    if (!f1 && !f2) {                              /* uninstall */
+    if (!f1 && !f2 && !f3) {                       /* uninstall */
         if (ours) {
             if (!DeleteFileW(dll)) return L"Could not delete the fix DLL.";
             if (GetFileAttributesW(bak) != INVALID_FILE_ATTRIBUTES) MoveFileW(bak, dll);
@@ -271,6 +275,7 @@ static const wchar_t *apply(Ver *v)
         return L"Could not write the fix DLL.";
     if (!WritePrivateProfileStringW(L"Fixes", L"DeviceLostFix", f1 ? L"1" : L"0", ini) ||
         !WritePrivateProfileStringW(L"Fixes", L"InputFix", f2 ? L"1" : L"0", ini) ||
+        !WritePrivateProfileStringW(L"Fixes", L"SecurityFix", f3 ? L"1" : L"0", ini) ||
         !WritePrivateProfileStringW(L"Fixes", L"ForceOpenAL", forced ? L"1" : L"0", ini))
         return L"Could not write PhoenixFix.ini.";
     WritePrivateProfileStringW(NULL, NULL, NULL, ini);   /* flush */
@@ -435,14 +440,16 @@ static void build_ui(void)
     }
     for (int i = 0; i < nvers; i++) {
         Ver *v = &vers[i];
-        mk(L"BUTTON", v->title, BS_GROUPBOX, 10, y, 612, 128, 0, boldfont);
+        mk(L"BUTTON", v->title, BS_GROUPBOX, 10, y, 612, 154, 0, boldfont);
         mk(L"STATIC", v->dir, SS_PATHELLIPSIS, 24, y + 24, 584, 20, 0, font);
         v->hStatus = mk(L"STATIC", L"", 0, 24, y + 46, 584, 20, 0, font);
         v->hFix1 = mk(L"BUTTON", L"Fix graphics glitches after UAC / VMRC (ghost models, missing sticks)",
                       BS_AUTOCHECKBOX | WS_TABSTOP, 24, y + 72, 584, 22, ID_FIX1 + i, font);
         v->hFix2 = mk(L"BUTTON", L"", BS_AUTOCHECKBOX | WS_TABSTOP, 24, y + 98, 584, 22, ID_FIX2 + i, font);
+        v->hFix3 = mk(L"BUTTON", L"Security fix (recommended)",
+                      BS_AUTOCHECKBOX | WS_TABSTOP, 24, y + 124, 584, 22, ID_FIX3 + i, font);
         refresh(v);
-        y += 140;
+        y += 166;
     }
     mk(L"BUTTON", L"Sound (all Phoenix versions)", BS_GROUPBOX, 10, y, 612, 104, 0, boldfont);
     hSoundStatus = mk(L"STATIC", L"", 0, 24, y + 24, 584, 20, 0, font);

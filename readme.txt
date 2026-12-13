@@ -21,6 +21,7 @@ WHAT IT FIXES
 - Input fix (v6): the frame rate drops after flying online for a while.
 - OpenAL sound (v5, v6): switches the sound codec from XAudio to OpenAL against
   random crashes to desktop.
+- Security fix (v5, v6, new in 1.1): recommended.
 
 
 HOW TO USE
